@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E3A5F">
+<title>당뇨 관리 시스템</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#F7F3EC;--bg-soft:#FAF7F2;--surface:#FFFFFF;--surface-2:#FDFBF7;
+  --navy:#1E3A5F;--navy-deep:#142849;--gold:#C9A961;--gold-deep:#A8893D;--gold-soft:#E8D9B0;
+  --sage:#7A8B6F;--burgundy:#7A2D3F;
+  --good:#15803d;--good-soft:#dcfce7;
+  --warn:#b45309;--warn-soft:#fef3c7;
+  --bad:#b91c1c;--bad-soft:#fee2e2;
+  --info:#1d4ed8;--info-soft:#dbeafe;
+  --teal:#0d9488;--teal-soft:#ccfbf1;
+  --text:#1F1F1F;--text-muted:#6B6B6B;--text-light:#9A9A9A;
+  --border:#E8E1D3;--border-soft:#F0EAE0;
+  --shadow-sm:0 1px 2px rgba(20,40,73,.04),0 1px 3px rgba(20,40,73,.06);
+  --shadow:0 4px 14px rgba(20,40,73,.06),0 2px 4px rgba(20,40,73,.04);
+  --shadow-lg:0 20px 50px -12px rgba(20,40,73,.18),0 8px 18px -8px rgba(20,40,73,.10);
+  --radius:14px;--radius-lg:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Pretendard','Noto Sans KR',-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+.serif{font-family:'Noto Serif KR',serif;letter-spacing:-.02em}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(247,243,236,.85);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--border-soft);padding:14px 22px;padding-top:max(14px,env(safe-area-inset-top))}
+.topbar-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 6px 14px -6px rgba(20,40,73,.5)}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-title{font-family:'Noto Serif KR';font-weight:700;color:var(--navy);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:10.5px;color:var(--gold-deep);font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:17px}
+.icon-btn:hover{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.icon-btn.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.sync-pill{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--text-muted);font-weight:500}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.sync-dot.dirty{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+
+.nav-tabs{max-width:1280px;margin:0 auto;display:flex;gap:4px;padding:10px 22px 0;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 14px;border-radius:11px 11px 0 0;background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-muted);white-space:nowrap;transition:all .2s;border-bottom:2.5px solid transparent;display:flex;align-items:center;gap:6px}
+.nav-tab:hover{color:var(--navy)}
+.nav-tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+.nav-tab .ico{font-size:15px}
+
+.hero{max-width:1280px;margin:0 auto;padding:40px 22px 24px;background:radial-gradient(ellipse at top right,rgba(201,169,97,.12) 0%,transparent 60%),radial-gradient(ellipse at bottom left,rgba(30,58,95,.06) 0%,transparent 50%)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;background:rgba(201,169,97,.14);color:var(--gold-deep);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;margin-bottom:18px}
+.hero-eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.hero h1{font-family:'Noto Serif KR';font-weight:700;font-size:clamp(30px,4.8vw,46px);line-height:1.12;color:var(--navy);letter-spacing:-.025em}
+.hero h1 .accent{color:var(--gold-deep);font-style:italic;font-weight:400}
+.hero-lede{margin-top:14px;max-width:680px;font-size:clamp(14px,1.5vw,16px);color:var(--text-muted);line-height:1.7}
+.hero-meta{margin-top:20px;display:flex;flex-wrap:wrap;gap:14px 26px;font-size:12px;color:var(--text-muted)}
+.hero-meta b{color:var(--navy);font-weight:700}
+
+.kpis{max-width:1280px;margin:0 auto;padding:8px 22px 36px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{position:relative;background:var(--surface);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-sm);border:1px solid var(--border-soft);overflow:hidden;transition:all .25s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.fasting::before{background:linear-gradient(90deg,var(--info),#60a5fa)}
+.kpi.postmeal::before{background:linear-gradient(90deg,var(--gold-deep),var(--gold))}
+.kpi.hba1c::before{background:linear-gradient(90deg,var(--burgundy),#f87171)}
+.kpi.weight::before{background:linear-gradient(90deg,var(--good),#86efac)}
+.kpi-label{font-size:11px;font-weight:700;color:var(--gold-deep);letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+.kpi-value{font-family:'Noto Serif KR';font-weight:700;font-size:clamp(24px,3vw,34px);color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.kpi-value .unit{font-size:14px;color:var(--text-muted);font-weight:500;font-family:'Pretendard';margin-left:5px}
+.kpi-sub{margin-top:5px;font-size:11.5px;color:var(--text-muted)}
+.kpi-status{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:5px;font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.kpi-status.good{background:var(--good-soft);color:var(--good)}
+.kpi-status.warn{background:var(--warn-soft);color:var(--warn)}
+.kpi-status.bad{background:var(--bad-soft);color:var(--bad)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+.section{max-width:1280px;margin:0 auto;padding:26px 22px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.section-title{font-family:'Noto Serif KR';font-weight:700;font-size:clamp(20px,2.6vw,26px);color:var(--navy);letter-spacing:-.02em}
+.section-title .badge{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:6px;background:var(--navy);color:var(--gold);font-family:'Pretendard';font-size:12px;font-weight:700;letter-spacing:.05em;vertical-align:middle}
+.section-desc{font-size:13px;color:var(--text-muted);margin-top:4px}
+
+.view{display:none}.view.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.panel{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border-soft);padding:24px 26px;box-shadow:var(--shadow-sm);margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border-soft);gap:14px;flex-wrap:wrap}
+.panel-title{font-family:'Noto Serif KR';font-weight:700;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:9px}
+.panel-title .ic{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+
+/* 혈당 SVG 차트 */
+.chart-wrap{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border-radius:var(--radius);padding:18px;border:1px solid var(--border-soft);margin-bottom:14px}
+.chart-svg{width:100%;height:240px;display:block}
+.chart-grid line{stroke:var(--border-soft);stroke-width:1}
+.chart-target{fill:rgba(34,197,94,.07);stroke:rgba(34,197,94,.3);stroke-width:1;stroke-dasharray:3,3}
+.chart-axis text{font-size:10px;fill:var(--text-light);font-family:'Pretendard'}
+.chart-axis line{stroke:var(--border);stroke-width:1}
+.chart-line{fill:none;stroke:var(--navy);stroke-width:2.5}
+.chart-dot{stroke:#fff;stroke-width:2;cursor:pointer}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--text-muted)}
+.chart-legend span{display:flex;align-items:center;gap:5px}
+.chart-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* 기록 행 */
+.rec-list{display:flex;flex-direction:column;gap:8px}
+.rec-row{display:grid;grid-template-columns:80px 110px 1fr auto;gap:12px;padding:13px 16px;background:var(--surface);border:1px solid var(--border-soft);border-radius:11px;cursor:pointer;transition:.15s;align-items:center}
+.rec-row:hover{transform:translateX(3px);box-shadow:var(--shadow-sm);border-color:var(--gold-soft)}
+.rec-date{font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.rec-date b{display:block;font-size:13.5px;color:var(--navy);font-family:'Noto Serif KR';font-weight:700}
+.rec-type{font-size:11.5px;color:var(--text-muted);font-weight:600}
+.rec-body{font-size:13px;color:var(--text)}
+.rec-body .note{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.rec-value{font-family:'Noto Serif KR';font-weight:700;font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.rec-value.good{color:var(--good)}
+.rec-value.warn{color:var(--warn)}
+.rec-value.bad{color:var(--bad)}
+.rec-unit{font-size:11px;color:var(--text-muted);font-weight:500;margin-left:4px;font-family:'Pretendard'}
+@media(max-width:600px){.rec-row{grid-template-columns:60px 1fr auto;gap:10px}.rec-type{display:none}}
+
+.tag{display:inline-block;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.tag.공복{background:var(--info-soft);color:var(--info)}
+.tag.식후{background:var(--warn-soft);color:var(--warn)}
+.tag.취침{background:var(--teal-soft);color:var(--teal)}
+.tag.저혈당{background:var(--bad-soft);color:var(--bad)}
+.tag.운동{background:var(--good-soft);color:var(--good)}
+
+/* 약물 체크리스트 */
+.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.med-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s}
+.med-card:hover{border-color:var(--gold-soft);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.med-card.taken{background:var(--good-soft);border-color:var(--good)}
+.med-checkbox{width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:transparent;transition:.15s}
+.med-card.taken .med-checkbox{background:var(--good);border-color:var(--good);color:#fff}
+.med-body{flex:1;min-width:0}
+.med-name{font-weight:700;color:var(--navy);font-size:14px}
+.med-dose{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.med-time{font-size:11.5px;color:var(--gold-deep);font-weight:600;flex-shrink:0}
+
+/* 예약 카드 */
+.appt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.appt-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:18px 20px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.appt-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--gold-soft)}
+.appt-card::before{content:"";position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--gold)}
+.appt-card.urgent::before{background:var(--bad)}
+.appt-card.soon::before{background:var(--warn)}
+.appt-date{font-family:'Noto Serif KR';font-weight:700;color:var(--navy);font-size:18px;margin-bottom:2px}
+.appt-days{font-size:11.5px;color:var(--gold-deep);font-weight:700;letter-spacing:.04em;margin-bottom:10px}
+.appt-dept{font-size:13px;color:var(--text);font-weight:600}
+.appt-doctor{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.appt-note{font-size:11.5px;color:var(--text-muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+
+/* 연락처 카드 */
+.contact-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:14px 16px;cursor:pointer;transition:.15s}
+.contact-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.contact-card.emergency{background:linear-gradient(135deg,var(--bad-soft),#fef2f2);border-color:var(--bad)}
+.contact-name{font-weight:700;color:var(--navy);font-size:14px}
+.contact-role{font-size:11.5px;color:var(--gold-deep);font-weight:600;margin-top:2px;letter-spacing:.04em}
+.contact-phone{font-family:'Noto Serif KR';font-weight:700;color:var(--navy);font-size:17px;margin-top:6px;font-variant-numeric:tabular-nums}
+.contact-note{font-size:11.5px;color:var(--text-muted);margin-top:4px}
+
+/* 추세 분석 */
+.trend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:760px){.trend-grid{grid-template-columns:1fr 1fr}}
+.trend-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:18px 20px;text-align:center}
+.trend-label{font-size:11px;color:var(--gold-deep);font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+.trend-value{font-family:'Noto Serif KR';font-weight:700;font-size:28px;color:var(--navy);line-height:1.1}
+.trend-unit{font-size:13px;color:var(--text-muted);font-weight:500;margin-left:4px;font-family:'Pretendard'}
+.trend-sub{font-size:11.5px;color:var(--text-muted);margin-top:5px}
+
+/* 설정 카드 */
+.settings-card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border-soft);padding:26px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.settings-card h3{font-family:'Noto Serif KR';font-size:18px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.settings-card p{font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px}
+.settings-actions{display:flex;flex-wrap:wrap;gap:10px}
+.sync-badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.08em}
+.sync-badge.off{background:rgba(122,45,63,.10);color:var(--burgundy)}
+.sync-badge.on{background:rgba(34,197,94,.12);color:#15803d}
+.sync-badge.syncing{background:rgba(245,158,11,.15);color:#b45309}
+.sync-steps{margin:6px 0 18px 18px;font-size:13px;color:var(--text);line-height:1.85}
+.sync-steps li b{color:var(--navy)}
+.link{color:var(--gold-deep);font-weight:700;text-decoration:underline}
+.sync-info{background:linear-gradient(135deg,var(--surface-2),#FAF5EA);border:1px solid var(--gold-soft);border-radius:var(--radius);padding:14px 18px;margin-bottom:14px}
+.sync-info-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}
+.sync-info-row span{color:var(--text-muted)}.sync-info-row b{color:var(--navy);font-weight:600}
+.mono{font-family:'SF Mono',Monaco,Consolas,monospace;font-size:11.5px}
+.sync-code-box label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:7px}
+.sync-code-row{display:flex;gap:8px}
+.sync-code-row input{flex:1;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);font-family:'SF Mono',Monaco,Consolas,monospace;font-size:11.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+.sync-warn{font-size:11.5px;color:var(--burgundy);margin-top:8px;font-weight:500}
+
+.btn{padding:11px 22px;border-radius:11px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy-deep);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text-muted);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface);color:var(--text)}
+.btn-danger{background:transparent;color:var(--burgundy);border-color:var(--border)}
+.btn-danger:hover{background:rgba(122,45,63,.06)}
+
+.fab{position:fixed;bottom:24px;right:24px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--gold-deep),var(--gold));color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 12px 28px -8px rgba(168,137,61,.6);z-index:30;font-weight:700;transition:all .2s}
+.fab:hover{transform:translateY(-3px) scale(1.04)}
+
+/* 모달 */
+.modal-bg{display:none;position:fixed;inset:0;z-index:100;background:rgba(20,40,73,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px}
+.modal-bg.active{display:flex;animation:fadeIn .2s}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:560px;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.modal-header{padding:22px 26px;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-family:'Noto Serif KR';font-size:18px;font-weight:700;color:var(--navy)}
+.modal-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.modal-close{width:34px;height:34px;border-radius:10px;border:none;background:var(--surface-2);cursor:pointer;font-size:18px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-close:hover{background:var(--navy);color:var(--gold)}
+.modal-body{padding:22px 26px}
+.kind-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.kind-btn{padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg-soft);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--text-muted);transition:.15s}
+.kind-btn.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);font-family:inherit;font-size:14px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(201,169,97,.18)}
+.field textarea{min-height:60px;resize:vertical}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.field-row{grid-template-columns:1fr}}
+.modal-foot{padding:16px 26px;border-top:1px solid var(--border-soft);display:flex;gap:10px;justify-content:space-between;background:var(--surface-2);position:sticky;bottom:0}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:11px;font-size:13.5px;font-weight:500;box-shadow:0 12px 28px -8px rgba(20,40,73,.5);z-index:200;opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.toast.ok{background:linear-gradient(135deg,#15803d,#166534)}
+.toast.err{background:linear-gradient(135deg,var(--burgundy),#5a1f2d)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px}
+.footer{padding:30px 22px 100px;text-align:center}
+.footer-mark{font-family:'Noto Serif KR';color:var(--navy);font-weight:600;font-size:14px}
+.footer-sub{font-size:11.5px;color:var(--text-light);margin-top:6px;letter-spacing:.06em}
+input[type="file"]{display:none}
+
+/* 응급 박스 */
+.emergency-box{background:linear-gradient(135deg,var(--bad-soft),#fef2f2);border:2px solid var(--bad);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:18px}
+.emergency-box h4{font-family:'Noto Serif KR';color:var(--bad);font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.emergency-box ul{margin-left:18px;font-size:13px;line-height:1.85;color:var(--text)}
+.emergency-box ul b{color:var(--bad)}
+
+@media(max-width:600px){
+  .hero{padding-top:28px}.section{padding:22px 16px}.panel{padding:20px 18px}
+  .top-actions .sync-pill{display:none}
+  .topbar{padding:12px 16px}.nav-tabs{padding:10px 16px 0}
+  .nav-tab{padding:9px 12px;font-size:12.5px}.brand-sub{display:none}
+  .modal{max-width:100%;border-radius:var(--radius-lg) var(--radius-lg) 0 0;max-height:92vh}
+  .modal-bg{align-items:flex-end;padding:0}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">🩸</div>
+      <div class="brand-text">
+        <div class="brand-title">당뇨 관리 시스템</div>
+        <div class="brand-sub">Diabetes Care</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot" id="syncDot"></span><span id="syncText">자동 저장됨</span></div>
+      <button class="icon-btn" id="settingsBtn" title="설정·동기화">⚙</button>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-view="dash"><span class="ico">📊</span>대시보드</button>
+    <button class="nav-tab" data-view="glucose"><span class="ico">🩸</span>혈당 기록</button>
+    <button class="nav-tab" data-view="meal"><span class="ico">🍱</span>식사 기록</button>
+    <button class="nav-tab" data-view="exercise"><span class="ico">🏃</span>운동 기록</button>
+    <button class="nav-tab" data-view="medication"><span class="ico">💊</span>약물·복용</button>
+    <button class="nav-tab" data-view="trend"><span class="ico">📈</span>추세 분석</button>
+    <button class="nav-tab" data-view="appointment"><span class="ico">📅</span>검사·일정</button>
+    <button class="nav-tab" data-view="emergency"><span class="ico">🚨</span>응급·연락처</button>
+    <button class="nav-tab" data-view="input"><span class="ico">📷</span>입력·업로드</button>
+    <button class="nav-tab" data-view="settings"><span class="ico">⚙</span>설정·동기화</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<section class="view active" id="view-dash">
+  <div class="hero">
+    <div class="hero-eyebrow">오늘의 당뇨 관리 · <span id="todayDate">2026-05-19</span></div>
+    <h1 class="serif">당뇨 <span class="accent">관리</span> 시스템</h1>
+    <p class="hero-lede">혈당·식사·운동·약물·HbA1c·검사 일정 통합 관리. 매일 기록 → 추세 분석 → 의료진과 공유. 목표: 공복 70~130 / 식후 2h &lt;180 / HbA1c &lt;7%.</p>
+    <div class="hero-meta">
+      <span>혈당 기록 <b id="totalGlucose">-</b>건</span>
+      <span>운동 기록 <b id="totalExercise">-</b>회</span>
+      <span>HbA1c <b id="lastHba1c">-</b></span>
+      <span>다음 검진 <b id="nextAppt">-</b></span>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi fasting"><div class="kpi-label">평균 공복 혈당</div><div class="kpi-value" id="kpiFasting">-<span class="unit">mg/dL</span></div><div id="kpiFastingStatus" class="kpi-status">-</div></div>
+    <div class="kpi postmeal"><div class="kpi-label">평균 식후 2h</div><div class="kpi-value" id="kpiPostMeal">-<span class="unit">mg/dL</span></div><div id="kpiPostMealStatus" class="kpi-status">-</div></div>
+    <div class="kpi hba1c"><div class="kpi-label">최근 HbA1c</div><div class="kpi-value" id="kpiHba1c">-<span class="unit">%</span></div><div id="kpiHba1cStatus" class="kpi-status">-</div></div>
+    <div class="kpi weight"><div class="kpi-label">체중 / 혈압</div><div class="kpi-value" id="kpiWeight">-<span class="unit">kg</span></div><div class="kpi-sub" id="kpiBp">-</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">최근 14일 혈당 추이</h2><div class="section-desc">목표 범위 70~180 mg/dL · 점 클릭 시 수정</div></div></div>
+    <div class="chart-wrap">
+      <svg class="chart-svg" id="glucoseChart" viewBox="0 0 800 240" preserveAspectRatio="none"></svg>
+      <div class="chart-legend">
+        <span><i style="background:var(--info)"></i>공복</span>
+        <span><i style="background:var(--warn)"></i>식후 2h</span>
+        <span><i style="background:var(--teal)"></i>취침 전</span>
+        <span><i style="background:rgba(34,197,94,.3);border:1px dashed var(--good)"></i>목표 범위</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">오늘의 약물</h2><div class="section-desc">클릭하여 복용 체크</div></div></div>
+    <div class="panel"><div class="med-grid" id="dashMedGrid"></div></div>
+  </div>
+</section>
+
+<!-- GLUCOSE -->
+<section class="view" id="view-glucose">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">혈당 기록</h2><div class="section-desc">날짜순 정렬 · 행 클릭으로 수정</div></div></div>
+    <div class="panel"><div class="rec-list" id="glucoseList"></div></div>
+  </div>
+</section>
+
+<!-- MEAL -->
+<section class="view" id="view-meal">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">식사 기록</h2><div class="section-desc">탄수화물·칼로리 추적</div></div></div>
+    <div class="panel"><div class="rec-list" id="mealList"></div></div>
+  </div>
+</section>
+
+<!-- EXERCISE -->
+<section class="view" id="view-exercise">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">운동 기록</h2><div class="section-desc">유산소·근력·강도 추적</div></div></div>
+    <div class="panel"><div class="rec-list" id="exerciseList"></div></div>
+  </div>
+</section>
+
+<!-- MEDICATION -->
+<section class="view" id="view-medication">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">약물·복용 관리</h2><div class="section-desc">처방 약물 + 일별 복용 체크</div></div></div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="ic">💊</span>처방 약물 (활성)</div></div>
+      <div class="med-grid" id="medGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="ic">📅</span>오늘 복용 현황</div></div>
+      <div class="med-grid" id="todayMedGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TREND -->
+<section class="view" id="view-trend">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">추세 분석</h2><div class="section-desc">7일·30일 평균 · HbA1c 추정 · 변동성</div></div></div>
+
+    <div class="trend-grid" id="trendGrid7"></div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="ic">📈</span>HbA1c 추세 (분기별)</div></div>
+      <div class="rec-list" id="hba1cList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="ic">⚖</span>체중·혈압 기록</div></div>
+      <div class="rec-list" id="vitalsList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- APPOINTMENT -->
+<section class="view" id="view-appointment">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">검사·예약 일정</h2><div class="section-desc">내분비·안과·심장·신장·족부 등 정기 검진</div></div></div>
+    <div class="appt-grid" id="apptGrid"></div>
+  </div>
+</section>
+
+<!-- EMERGENCY -->
+<section class="view" id="view-emergency">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">응급·연락처</h2><div class="section-desc">저혈당 대처 + 의료진 연락처</div></div></div>
+
+    <div class="emergency-box">
+      <h4>🚨 저혈당 응급 대처 (혈당 &lt; 70 mg/dL)</h4>
+      <ul>
+        <li><b>1단계:</b> 즉시 단순당 15g 섭취 (사탕 3알, 주스 1/2컵, 꿀 1큰술)</li>
+        <li><b>2단계:</b> 15분 대기 후 혈당 재측정 → 여전히 낮으면 단순당 추가 섭취</li>
+        <li><b>3단계:</b> 정상화 후 단백질·복합탄수 간식 (크래커·우유·삶은 달걀)</li>
+        <li><b>의식 잃은 경우:</b> 즉시 <b>119</b> 호출 · 글루카곤 주사 · 입에 음식 강제 금지</li>
+        <li><b>예방:</b> 식사 거르지 않기 · 운동 전 혈당 확인 · 인슐린 후 식사 늦추지 않기</li>
+      </ul>
+    </div>
+
+    <div class="appt-grid" id="contactGrid"></div>
+  </div>
+</section>
+
+<!-- INPUT (수동/엑셀/스캔 사진) -->
+<section class="view" id="view-input">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">신규 입력·업로드</h2><div class="section-desc">3가지 방법 — 수동·엑셀·스캔 사진</div></div></div>
+
+    <div class="appt-grid">
+      <button class="appt-card" id="imManual" style="cursor:pointer;background:var(--surface);border:1px solid var(--border-soft);padding:24px;text-align:left;font-family:inherit;color:var(--text)">
+        <div style="font-size:38px;margin-bottom:12px">✏️</div>
+        <div style="font-family:'Noto Serif KR';font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px">수동 입력</div>
+        <div style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">혈당·식사·운동·약물·체중·HbA1c·예약 어떤 항목이든 빠르게 입력.</div>
+        <div style="font-size:12.5px;color:var(--navy);font-weight:700">한 건 입력하기 →</div>
+      </button>
+      <button class="appt-card" id="imExcel" style="cursor:pointer;background:var(--surface);border:1px solid var(--border-soft);padding:24px;text-align:left;font-family:inherit;color:var(--text)">
+        <div style="font-size:38px;margin-bottom:12px">📊</div>
+        <div style="font-family:'Noto Serif KR';font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px">엑셀 업로드</div>
+        <div style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">병원·약국 발급 엑셀 파일 일괄 갱신 (혈당 측정 로그 등).</div>
+        <div style="font-size:12.5px;color:var(--navy);font-weight:700">엑셀 파일 선택 →</div>
+      </button>
+      <button class="appt-card" id="imScan" style="cursor:pointer;background:var(--surface);border:1px solid var(--border-soft);padding:24px;text-align:left;font-family:inherit;color:var(--text)">
+        <div style="font-size:38px;margin-bottom:12px">📷</div>
+        <div style="font-family:'Noto Serif KR';font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px">스캔 사진</div>
+        <div style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">혈당 측정기·처방전·영수증·검사 결과지 사진 보면서 직접 입력.</div>
+        <div style="font-size:12.5px;color:var(--navy);font-weight:700">사진 업로드 →</div>
+      </button>
+    </div>
+
+    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+    <input type="file" id="scanFile" accept="image/*" capture="environment">
+  </div>
+
+  <div class="section" id="scanSection" style="display:none">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="ic">📷</span>스캔 사진</div>
+        <button class="btn btn-ghost" id="btnScanClose">닫기</button>
+      </div>
+      <img id="scanImg" alt="스캔" style="max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:10px">
+      <p style="text-align:center;margin-top:14px;color:var(--text-muted);font-size:13px">사진을 보면서 우측 하단 <b>+</b> 버튼으로 입력 모달 열기 (혈당·식사·운동·약물 등)</p>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings">
+  <div class="section">
+    <div class="section-head"><div><h2 class="section-title">설정 · 동기화 · 백업</h2></div></div>
+
+    <div class="settings-card" id="cloudSyncCard">
+      <h3>☁️ 자동 클라우드 동기화 <span id="syncStateBadge" class="sync-badge off">OFF</span></h3>
+      <p>한 기기에서 혈당·식사·운동·약물 기록을 입력하면 <b>5초 이내</b> 모든 기기에 자동 반영. 비공개 GitHub Gist.</p>
+      <div id="syncStep1">
+        <ol class="sync-steps">
+          <li><b>GitHub Token:</b> <a href="https://github.com/settings/tokens/new?scopes=gist&description=Diabetes+Sync" target="_blank" rel="noopener" class="link">발급 페이지</a></li>
+          <li>토큰 붙여넣고 "동기화 시작"</li>
+          <li>다른 기기는 <b>동기화 코드</b>만 붙여넣기</li>
+        </ol>
+        <div class="field"><label>GitHub Personal Access Token</label><input type="password" id="ghToken" placeholder="ghp_..." autocomplete="off"></div>
+        <div class="field"><label>또는 동기화 코드</label><input type="text" id="ghSyncCode" placeholder="diabetesSync:..." autocomplete="off"></div>
+        <div class="settings-actions"><button class="btn btn-primary" id="btnSyncStart">☁️ 동기화 시작</button></div>
+      </div>
+      <div id="syncStep2" style="display:none">
+        <div class="sync-info">
+          <div class="sync-info-row"><span>상태</span><b id="syncStatusText">연결됨</b></div>
+          <div class="sync-info-row"><span>마지막 동기화</span><b id="syncLastTime">방금 전</b></div>
+          <div class="sync-info-row"><span>Gist ID</span><b id="syncGistId" class="mono">-</b></div>
+        </div>
+        <div class="sync-code-box">
+          <label>동기화 코드</label>
+          <div class="sync-code-row"><input type="text" id="syncCodeOut" readonly><button class="btn btn-primary" id="btnCopyCode">복사</button></div>
+          <p class="sync-warn">⚠️ 본인 기기에만 입력 (토큰 포함)</p>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="btnSyncNow">↻ 지금 동기화</button>
+          <button class="btn btn-ghost" id="btnSyncStop">동기화 끄기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>📥 수동 백업·복원 (JSON)</h3>
+      <p>파일명: <b>당뇨_관리_데이터.json</b></p>
+      <div class="settings-actions">
+        <button class="btn btn-primary" id="btnExport">📥 내보내기</button>
+        <button class="btn btn-primary" id="btnImport">📤 가져오기</button>
+        <input type="file" id="fileImport" accept=".json,application/json">
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>🗂 데이터 초기화</h3>
+      <p>초기 샘플 데이터로 복원합니다.</p>
+      <div class="settings-actions"><button class="btn btn-danger" id="btnReset">⟳ 초기화</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-mark">당뇨 관리 시스템 · 2026</div>
+  <div class="footer-sub">CRAFTED WITH PRECISION · CARE EVERY DAY</div>
+</footer>
+
+<button class="fab" id="fabAdd" title="새 기록 추가">+</button>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modalTitle">새 기록</div><div class="modal-sub" id="modalSub"></div></div>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="btnDelete" style="display:none">삭제</button>
+      <div style="margin-left:auto;display:flex;gap:10px">
+        <button class="btn btn-ghost" id="modalCancel">취소</button>
+        <button class="btn btn-primary" id="modalSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
